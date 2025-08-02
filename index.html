@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>我的个人作品集</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* 自定义样式 */
+        body {
+            background-color: #0a0a0a;
+            color: #e5e5e5;
+            font-family: 'Poppins', 'Noto Sans SC', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+        /* 页面切换时的淡入效果 */
+        .page {
+            animation: fadeIn 0.8s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* 导航栏激活状态 */
+        .nav-link.active {
+            color: #38bdf8; /* sky-400 */
+            position: relative;
+        }
+        .nav-link.active::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60%;
+            height: 2px;
+            background-color: #38bdf8;
+            border-radius: 1px;
+        }
+        /* 作品卡片悬停效果 */
+        .portfolio-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            background-color: #1f2937; /* gray-800 */
+        }
+        .portfolio-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.1);
+        }
+        .portfolio-card img {
+            cursor: pointer;
+        }
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb {
+            background-color: #38bdf8;
+            border-radius: 10px;
+            border: 2px solid #1e1e1e;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #7dd3fc;
+        }
+        /* 视频播放按钮 */
+        .video-container {
+            position: relative;
+            cursor: pointer;
+        }
+        .play-button {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 60px;
+            height: 60px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s ease, transform 0.3s ease;
+            z-index: 10;
+            pointer-events: none; /* 让点击事件穿透到 video-container */
+        }
+        .video-container:hover .play-button {
+            background-color: rgba(56, 189, 248, 0.8);
+            transform: translate(-50%, -50%) scale(1.1);
+        }
+        .play-button svg {
+            width: 30px;
+            height: 30px;
+            fill: white;
+        }
+        video.playing + .play-button {
+            display: none;
+        }
+        /* 图片放大灯箱样式 */
+        #lightbox {
+            transition: opacity 0.3s ease-in-out;
+        }
+        #lightbox-img {
+            transition: transform 0.2s ease-out;
+        }
+        #lightbox-img.panning {
+            cursor: grabbing;
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-200">
+
+    <!-- 头部导航 -->
+    <header class="bg-black bg-opacity-50 backdrop-blur-lg sticky top-0 z-40">
+        <nav class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="text-2xl font-bold text-white tracking-wider" onclick="showPage('home')">作品集</a>
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#" class="nav-link text-gray-300 hover:text-sky-400 transition-colors duration-300 active" onclick="showPage('home', this)">首页</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-sky-400 transition-colors duration-300" onclick="showPage('videos', this)">视频作品</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-sky-400 transition-colors duration-300" onclick="showPage('main-images', this)">主图作品</a>
+                <a href="#" class="nav-link text-gray-300 hover:text-sky-400 transition-colors duration-300" onclick="showPage('detail-pages', this)">详情页作品</a>
+            </div>
+            <div class="md:hidden">
+                <button id="mobile-menu-button" class="text-white focus:outline-none">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                </button>
+            </div>
+        </nav>
+         <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="hidden md:hidden bg-black bg-opacity-80">
+            <a href="#" class="block py-2 px-4 text-sm text-gray-300 hover:bg-gray-800" onclick="showPage('home')">首页</a>
+            <a href="#" class="block py-2 px-4 text-sm text-gray-300 hover:bg-gray-800" onclick="showPage('videos')">视频作品</a>
+            <a href="#" class="block py-2 px-4 text-sm text-gray-300 hover:bg-gray-800" onclick="showPage('main-images')">主图作品</a>
+            <a href="#" class="block py-2 px-4 text-sm text-gray-300 hover:bg-gray-800" onclick="showPage('detail-pages')">详情页作品</a>
+        </div>
+    </header>
+
+    <main id="main-content">
+        <!-- 首页 -->
+        <div id="home" class="page container mx-auto px-6 py-12">
+            <!-- 个人介绍 -->
+            <section class="flex flex-col md:flex-row items-center mb-24">
+                <div class="md:w-1/3 mb-8 md:mb-0">
+                    <img src="https://placehold.co/400x400/1e293b/ffffff?text=个人照片" alt="个人照片" class="rounded-full w-48 h-48 md:w-64 md:h-64 object-cover mx-auto shadow-lg border-4 border-gray-700">
+                </div>
+                <div class="md:w-2/3 md:pl-12 text-center md:text-left">
+                    <h1 class="text-4xl md:text-6xl font-bold text-white mb-4">您好，我是鲁闯 <span class="text-sky-400"></span></h1>
+                    <p class="text-lg text-gray-400 mb-6">一位充满激情的多领域设计师，专注于创造富有影响力和美感的用户体验。擅长视觉设计、动态图形和品牌构建。</p>
+                    <div class="flex justify-center md:justify-start space-x-4">
+                        <a href="#" class="bg-sky-500 hover:bg-sky-600 text-white font-bold py-2 px-6 rounded-lg transition-colors duration-300">联系我</a>
+                        <a href="./我的简历.pdf" download="鲁闯-设计师-简历.pdf" class="bg-gray-700 hover:bg-gray-600 text-white font-bold py-2 px-6 rounded-lg transition-colors duration-300">下载简历</a>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 视频作品 -->
+            <section class="mb-20">
+                <h2 class="text-3xl font-bold text-white mb-8 text-center">视频作品</h2>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <!-- 视频卡片 1 -->
+                    <div class="portfolio-card rounded-lg overflow-hidden">
+                        <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                            <video class="w-full h-full object-cover" loop muted playsinline>
+                                <source src="https://cdn.coverr.co/videos/coverr-a-man-in-a-suit-using-a-laptop-5397/1080p.mp4" type="video/mp4">
+                            </video>
+                             <div class="play-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-xl font-semibold text-white mb-2">项目标题一</h3>
+                            <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                        </div>
+                    </div>
+                    <!-- 视频卡片 2 -->
+                    <div class="portfolio-card rounded-lg overflow-hidden">
+                        <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                           <video class="w-full h-full object-cover" loop muted playsinline>
+                                <source src="https://cdn.coverr.co/videos/coverr-a-digital-ball-of-energy-5942/1080p.mp4" type="video/mp4">
+                            </video>
+                             <div class="play-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-xl font-semibold text-white mb-2">项目标题二</h3>
+                            <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                        </div>
+                    </div>
+                    <!-- 视频卡片 3 -->
+                    <div class="portfolio-card rounded-lg overflow-hidden">
+                        <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                            <video class="w-full h-full object-cover" loop muted playsinline>
+                                <source src="https://cdn.coverr.co/videos/coverr-a-pair-of-hands-typing-on-a-laptop-407/1080p.mp4" type="video/mp4">
+                            </video>
+                            <div class="play-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-xl font-semibold text-white mb-2">项目标题三</h3>
+                            <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                        </div>
+                    </div>
+                    <!-- 视频卡片 4 -->
+                    <div class="portfolio-card rounded-lg overflow-hidden">
+                        <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                            <video class="w-full h-full object-cover" loop muted playsinline>
+                                <source src="https://cdn.coverr.co/videos/coverr-an-abstract-animation-of-a-planet-800/1080p.mp4" type="video/mp4">
+                            </video>
+                            <div class="play-button">
+                                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                        </div>
+                        <div class="p-5">
+                            <h3 class="text-xl font-semibold text-white mb-2">项目标题四</h3>
+                            <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-12">
+                    <button onclick="showPage('videos')" class="border-2 border-sky-400 text-sky-400 hover:bg-sky-400 hover:text-black font-semibold py-3 px-8 rounded-lg transition-colors duration-300">
+                        更多视频作品
+                    </button>
+                </div>
+            </section>
+
+            <!-- 主图作品 -->
+            <section class="mb-20">
+                <h2 class="text-3xl font-bold text-white mb-8 text-center">主图作品</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品1" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品2" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品3" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品4" class="w-full h-full object-cover"></div>
+                </div>
+                 <div class="text-center mt-12">
+                    <button onclick="showPage('main-images')" class="border-2 border-sky-400 text-sky-400 hover:bg-sky-400 hover:text-black font-semibold py-3 px-8 rounded-lg transition-colors duration-300">
+                        更多主图作品
+                    </button>
+                </div>
+            </section>
+
+            <!-- 详情页作品 -->
+            <section>
+                <h2 class="text-3xl font-bold text-white mb-8 text-center">详情页作品</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                    <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页1" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页2" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页3" class="w-full h-full object-cover"></div>
+                    <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页4" class="w-full h-full object-cover"></div>
+                </div>
+                 <div class="text-center mt-12">
+                    <button onclick="showPage('detail-pages')" class="border-2 border-sky-400 text-sky-400 hover:bg-sky-400 hover:text-black font-semibold py-3 px-8 rounded-lg transition-colors duration-300">
+                        更多详情页作品
+                    </button>
+                </div>
+            </section>
+        </div>
+
+        <!-- 视频作品页 -->
+        <div id="videos" class="page container mx-auto px-6 py-12 hidden">
+            <h1 class="text-4xl font-bold text-white mb-12 text-center">视频作品</h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- 视频卡片 -->
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-a-man-in-a-suit-using-a-laptop-5397/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题一</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-a-digital-ball-of-energy-5942/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题二</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-a-pair-of-hands-typing-on-a-laptop-407/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题三</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-an-abstract-animation-of-a-planet-800/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题四</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-a-man-working-on-his-laptop-5544/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题五</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+                <div class="portfolio-card rounded-lg overflow-hidden">
+                    <div class="video-container" onclick="toggleVideo(this.querySelector('video'))">
+                        <video class="w-full h-full object-cover" loop muted playsinline>
+                            <source src="https://cdn.coverr.co/videos/coverr-a-developer-is-coding-on-his-laptop-15/1080p.mp4" type="video/mp4">
+                        </video>
+                    </div>
+                    <div class="p-5">
+                        <h3 class="text-xl font-semibold text-white mb-2">项目标题六</h3>
+                        <p class="text-gray-400 text-sm">这是关于这个视频作品的简短介绍，可以描述项目背景、创作理念等。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 主图作品页 -->
+        <div id="main-images" class="page container mx-auto px-6 py-12 hidden">
+            <h1 class="text-4xl font-bold text-white mb-12 text-center">主图作品</h1>
+            <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-6">
+                <!-- 重复10个主图卡片 -->
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品1" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品2" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品3" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品4" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品5" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品6" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品7" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品8" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品9" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden aspect-square"><img src="https://placehold.co/600x600/0f172a/38bdf8?text=作品10" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+
+        <!-- 详情页作品页 -->
+        <div id="detail-pages" class="page container mx-auto px-6 py-12 hidden">
+            <h1 class="text-4xl font-bold text-white mb-12 text-center">详情页作品</h1>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+                 <!-- 重复4个详情页卡片 -->
+                <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页1" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页2" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页3" class="w-full h-full object-cover"></div>
+                <div class="portfolio-card rounded-lg overflow-hidden"><img src="https://placehold.co/600x1200/1e293b/7dd3fc?text=详情页4" class="w-full h-full object-cover"></div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="bg-black mt-20">
+        <div class="container mx-auto px-6 py-6 text-center text-gray-500">
+            <p>&copy; 2024. All Rights Reserved. Designed by 鲁闯.</p>
+        </div>
+    </footer>
+
+    <!-- 图片放大灯箱 -->
+    <div id="lightbox" class="fixed inset-0 bg-black bg-opacity-90 flex items-center justify-center hidden z-50 p-4">
+        <span id="lightbox-close" class="absolute top-5 right-8 text-white text-5xl font-bold cursor-pointer hover:text-sky-400 transition-colors">&times;</span>
+        <div id="lightbox-controls" class="absolute bottom-5 left-1/2 -translate-x-1/2 flex gap-4 z-10">
+            <button id="zoom-in" class="bg-gray-700 hover:bg-gray-600 text-white w-12 h-12 rounded-full text-2xl flex items-center justify-center transition-colors">+</button>
+            <button id="zoom-out" class="bg-gray-700 hover:bg-gray-600 text-white w-12 h-12 rounded-full text-2xl flex items-center justify-center transition-colors">-</button>
+        </div>
+        <div class="w-full h-full flex items-center justify-center overflow-hidden">
+             <img id="lightbox-img" src="" alt="放大的图片" class="max-w-full max-h-full cursor-grab">
+        </div>
+    </div>
+
+
+    <script>
+        // 页面切换逻辑
+        const pages = document.querySelectorAll('.page');
+        const navLinks = document.querySelectorAll('.nav-link');
+        const mainContent = document.getElementById('main-content');
+
+        function showPage(pageId, clickedLink) {
+            // 隐藏所有页面
+            pages.forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // 显示目标页面
+            const targetPage = document.getElementById(pageId);
+            if (targetPage) {
+                targetPage.classList.remove('hidden');
+            }
+            
+            // 更新导航链接的激活状态
+            if (clickedLink) {
+                navLinks.forEach(link => {
+                    link.classList.remove('active');
+                });
+                clickedLink.classList.add('active');
+            } else {
+                // 如果是通过按钮点击，则根据pageId同步导航栏状态
+                 navLinks.forEach(link => {
+                    link.classList.remove('active');
+                    if (link.getAttribute('onclick').includes(`'${pageId}'`)) {
+                        link.classList.add('active');
+                    }
+                });
+            }
+
+
+            // 切换页面后滚动到顶部
+            window.scrollTo(0, 0);
+
+            // 如果在移动端，关闭菜单
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenu.classList.add('hidden');
+        }
+
+        // 移动端菜单切换
+        const mobileMenuButton = document.getElementById('mobile-menu-button');
+        const mobileMenu = document.getElementById('mobile-menu');
+        mobileMenuButton.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 视频播放控制
+        function toggleVideo(video) {
+            if (video.hasAttribute('controls')) {
+                 return;
+            }
+
+            const playButton = video.parentElement.querySelector('.play-button');
+            if (video.paused) {
+                video.play();
+                video.classList.add('playing');
+                if(playButton) playButton.style.display = 'none';
+            } else {
+                video.pause();
+                video.classList.remove('playing');
+                if(playButton) playButton.style.display = 'flex';
+            }
+        }
+        
+        // DOM加载完成后执行
+        document.addEventListener('DOMContentLoaded', () => {
+            showPage('home', document.querySelector('.nav-link'));
+
+            // 为视频页的视频添加原生控件
+            const videoPageVideos = document.querySelectorAll('#videos .video-container video');
+            videoPageVideos.forEach(video => {
+                video.setAttribute('controls', 'true');
+            });
+
+            // --- 图片放大功能 ---
+            const lightbox = document.getElementById('lightbox');
+            const lightboxImg = document.getElementById('lightbox-img');
+            const portfolioImgs = document.querySelectorAll('.portfolio-card img');
+            
+            let scale = 1;
+            let isPanning = false;
+            let startX = 0;
+            let startY = 0;
+            let translateX = 0;
+            let translateY = 0;
+
+            // 打开灯箱
+            function openLightbox(e) {
+                // 确保点击的是图片，而不是个人照片
+                if (e.target.parentElement.classList.contains('md:w-1/3')) return;
+                
+                const imgSrc = e.target.src;
+                lightboxImg.setAttribute('src', imgSrc);
+                lightbox.classList.remove('hidden');
+                document.body.style.overflow = 'hidden'; // 禁止背景滚动
+                resetZoom();
+            }
+
+            // 关闭灯箱
+            function closeLightbox() {
+                lightbox.classList.add('hidden');
+                document.body.style.overflow = 'auto'; // 恢复背景滚动
+            }
+
+            // 重置缩放和平移
+            function resetZoom() {
+                scale = 1;
+                translateX = 0;
+                translateY = 0;
+                applyTransform();
+            }
+            
+            // 应用变换
+            function applyTransform() {
+                lightboxImg.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
+            }
+
+            // 缩放逻辑
+            function handleZoom(e) {
+                e.preventDefault();
+                const delta = e.deltaY > 0 ? -0.1 : 0.1;
+                scale += delta;
+                scale = Math.max(0.5, Math.min(scale, 5)); // 限制缩放范围
+                applyTransform();
+            }
+
+            // 平移逻辑
+            function handleMouseDown(e) {
+                if (scale <= 1) return;
+                e.preventDefault();
+                isPanning = true;
+                startX = e.clientX - translateX;
+                startY = e.clientY - translateY;
+                lightboxImg.classList.add('panning');
+            }
+
+            function handleMouseMove(e) {
+                if (!isPanning) return;
+                e.preventDefault();
+                translateX = e.clientX - startX;
+                translateY = e.clientY - startY;
+                applyTransform();
+            }
+
+            function handleMouseUp() {
+                isPanning = false;
+                lightboxImg.classList.remove('panning');
+            }
+
+            // 绑定事件
+            portfolioImgs.forEach(img => img.addEventListener('click', openLightbox));
+            document.getElementById('lightbox-close').addEventListener('click', closeLightbox);
+            lightbox.addEventListener('click', (e) => {
+                if (e.target === lightbox) { // 点击背景关闭
+                    closeLightbox();
+                }
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                }
+            });
+            
+            // 缩放和平移事件
+            lightboxImg.addEventListener('wheel', handleZoom);
+            lightboxImg.addEventListener('mousedown', handleMouseDown);
+            window.addEventListener('mousemove', handleMouseMove);
+            window.addEventListener('mouseup', handleMouseUp);
+            
+            // 按钮缩放
+            document.getElementById('zoom-in').addEventListener('click', () => {
+                scale += 0.2;
+                scale = Math.min(scale, 5);
+                applyTransform();
+            });
+            document.getElementById('zoom-out').addEventListener('click', () => {
+                scale -= 0.2;
+                scale = Math.max(0.5, scale);
+                applyTransform();
+            });
+
+        });
+
+    </script>
+</body>
+</html>
